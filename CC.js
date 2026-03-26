@@ -1,29 +1,26 @@
+document.getElementById('btn').addEventListener('click', async function () {
 
-document.getElementById('btn').addEventListener('click', function () {
-    let amount = parseFloat(document.getElementById('amount').value);
-    let fromCurrency = document.getElementById('fromCurrency').value;
-    let toCurrency = document.getElementById('toCurrency').value;
-    let result = document.getElementById('result');
+  let amount = parseFloat(document.getElementById('amount').value);
+  let fromCurrency = document.getElementById('fromCurrency').value;
+  let toCurrency = document.getElementById('toCurrency').value;
+  let result = document.getElementById('result');
 
-    if (isNaN(amount) || amount <= 0) {
-        result.textContent = 'Please enter a valid amount.';
-        return;
-    }
+  if (isNaN(amount) || amount <= 0) {
+    result.textContent = "Please enter a valid amount.";
+    return;
+  }
 
-    let exchangeRates = {
-        'USD_INR': 86,
-        'INR_USD': 0.012
-    };
+  try {
+    let response = await fetch(`https://api.exchangerate-api.com/v4/latest/${fromCurrency}`);
+    let data = await response.json();
 
-    let convertedAmount;
-
-    if (fromCurrency === "USD" && toCurrency === "INR") {
-        convertedAmount = amount * exchangeRates['USD_INR'];
-    } else if (fromCurrency === "INR" && toCurrency === "USD") {
-        convertedAmount = amount * exchangeRates['INR_USD'];
-    } else {
-        convertedAmount = amount; // Same currency, no conversion
-    }
+    let rate = data.rates[toCurrency];
+    let convertedAmount = amount * rate;
 
     result.textContent = `${amount} ${fromCurrency} = ${convertedAmount.toFixed(2)} ${toCurrency}`;
+  } 
+  catch (error) {
+    result.textContent = "Error fetching live exchange rates.";
+  }
+
 });
